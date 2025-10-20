@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h3 {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        input, button {
+            margin: 5px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        p {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+        }
+    </style>
+</head>
+<body>
+    <h3>Georgian Date to Persian Date</h3>
+    <input id="datePickerInput" type="date">
+    <p id="persianDate"></p>
+    
+    <h3>Persian Date to Georgian Date</h3>
+    <input id="persianYear" type="number" placeholder="Year (e.g., 1403)" min="1300" max="1500">
+    <input id="persianMonth" type="number" placeholder="Month (1-12)" min="1" max="12">
+    <input id="persianDay" type="number" placeholder="Day (1-31)" min="1" max="31">
+    <button id="convertPersian">Convert to Georgian</button>
+    <p id="georgianDate"></p>
+    
+    <!-- Persian Date Library -->
+    <script src="node_modules/persian-date/dist/persian-date.min.js"></script>
+    <script>
+        // Wait for the persian-date library to load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if persianDate is available
+            if (typeof persianDate === 'undefined') {
+                console.error('Persian Date library not loaded');
+                return;
+            }
+
+            // Georgian to Persian conversion
+            const persianDateElement = document.getElementById("persianDate");
+            const datePickerInput = document.getElementById("datePickerInput");
+            
+            datePickerInput.addEventListener("change", () => {
+                const date = datePickerInput.value;
+                if (date) {
+                    const georgianDate = new Date(date);
+                    const persianDateObj = new persianDate(georgianDate);
+                    persianDateElement.innerText = `Persian Date: ${persianDateObj.format('YYYY/MM/DD')}`;
+                }
+            });
+
+            // Persian to Georgian conversion
+            const persianYear = document.getElementById("persianYear");
+            const persianMonth = document.getElementById("persianMonth");
+            const persianDay = document.getElementById("persianDay");
+            const convertButton = document.getElementById("convertPersian");
+            const georgianDateElement = document.getElementById("georgianDate");
+
+            convertButton.addEventListener("click", () => {
+                const year = parseInt(persianYear.value);
+                const month = parseInt(persianMonth.value);
+                const day = parseInt(persianDay.value);
+
+                if (year && month && day) {
+                    try {
+                        const persianDateObj = new persianDate([year, month, day]);
+                        const georgianDate = persianDateObj.toDate();
+                        georgianDateElement.innerText = `Georgian Date: ${georgianDate.toLocaleDateString("en-US")}`;
+                    } catch (error) {
+                        georgianDateElement.innerText = "Invalid Persian date!";
+                    }
+                } else {
+                    georgianDateElement.innerText = "Please fill all fields!";
+                }
+            });
+        });
+    </script>
+</body>
+</html>
